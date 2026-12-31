@@ -63,81 +63,90 @@ interface RuleDef {
   re: RegExp;
 }
 
+const NUMBER_WORD = '(?:\\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)';
+const MONTH_NAME = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*';
+const DAY_NAME = '(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|next week|next month)';
+
 const RULES: RuleDef[] = [
   {
     field: 'deliverable',
     status: 'confirmed',
     rule: 'deliverable word',
-    reason: 'Names the type of product or deliverable requested.',
+    reason: 'Names what should be built.',
     re: /\b(web ?site|landing page|web app|mobile app|e-?commerce (store|site)|online store|app|dashboard|portfolio|logo|site|brochure|redesign)\b/gi,
   },
   {
     field: 'pages',
     status: 'confirmed',
     rule: 'page count',
-    reason: 'States a specific number of pages or screens.',
+    reason: 'States how many pages or screens.',
     re: /\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten)[- ]?(pages?|screens?)\b/gi,
   },
   {
     field: 'features',
     status: 'confirmed',
     rule: 'feature word',
-    reason: 'Mentions a concrete product feature or capability.',
+    reason: 'Requested feature or function.',
     re: /\b((online )?menu|blog|log ?in|sign ?up|auth(?:entication)?|payments?|upi|stripe|razorpay|booking|reservations?|reserve|contact form|feedback form|gallery|search|cart|checkout|chat|whatsapp (?:button|integration)|admin panel|cms|notifications?|email alerts?|analytics|map)\b/gi,
   },
   {
     field: 'deadline',
     status: 'confirmed',
     rule: 'dated deadline',
-    reason: 'Gives a concrete day, duration, or calendar date.',
-    re: /\b(by|before|in|within|until|till) (monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|next week|next month|\d+ (days?|weeks?|months?)|\d{1,2}(?:st|nd|rd|th)? (?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{1,2}(?:st|nd|rd|th)?)\b/gi,
+    reason: 'Gives a clear deadline or timeframe.',
+    re: new RegExp(
+      `\\b(?:by|before|in|within|until|till|on) (?:${DAY_NAME}|${NUMBER_WORD} (?:days?|weeks?|months?|din|haft[ea]|mahin[ea])|\\d{1,2}(?:st|nd|rd|th)? ${MONTH_NAME}|${MONTH_NAME} \\d{1,2}(?:st|nd|rd|th)?)\\b` +
+        `|\\b${NUMBER_WORD} (?:din|haft[ea]|mahin[ea])(?: me(?:in)?)?\\b` +
+        `|\\b(?:\\d{1,2}(?:st|nd|rd|th)? ${MONTH_NAME}|${MONTH_NAME} \\d{1,2}(?:st|nd|rd|th)?)\\b`,
+      'gi',
+    ),
   },
   {
     field: 'budget',
     status: 'confirmed',
     rule: 'money amount',
-    reason: 'States an explicit monetary figure or currency amount.',
-    re: /(?:₹|\$|€|£|\b(?:rs\.?|inr|usd|eur|gbp) ?)\d[\d,]*k?\b|\b\d[\d,]*k? (?:rupees|inr|usd|dollars|euros|pounds)\b/gi,
+    reason: 'States a budget figure.',
+    re: /(?:₹|\$|€|£|\b(?:rs\.?|inr|usd|eur|gbp) ?)\d[\d,]*k?\b|\b\d[\d,]*k? (?:rupees|inr|usd|dollars|euros|pounds)\b|\b(?:budget|cost|price|quote)(?: is| around| of| max| up to| about|:)? \d[\d,]*k?\b|\b\d[\d,]*k? budget\b/gi,
   },
   {
     field: 'content',
     status: 'confirmed',
     rule: 'content owner',
-    reason: 'Explicitly names who will provide text, photos, or copy.',
+    reason: 'Names who supplies text, photos, or copy.',
     re: /\b(i|we|the client|our team) (?:will|shall|can|'ll) (?:provide|send|share|supply|write|give) [^.,;!?]*?(?:content|text|photos|images|copy|assets|logo)(?:(?:,? (?:and|or|&))? (?:the )?(?:content|text|photos|images|copy|assets|logo))*\b|\b(?:we|i) already have (?:the )?(?:content|text|photos|images|copy|assets|logo)\b/gi,
   },
   {
     field: 'done',
     status: 'confirmed',
     rule: 'completion criteria',
-    reason: 'Defines what counts as finished or ready to launch.',
+    reason: 'States what counts as finished.',
     re: /\b(?:done|complete|finished|ready|launch ready) (?:when|if|once) [^.;!?]+/gi,
   },
   {
     field: 'deadline',
     status: 'unclear',
     rule: 'vague timing',
-    reason: 'Signals urgency or loose timing without a concrete date.',
+    reason: 'Mentions urgency without an exact date.',
     re: /\b(asap|quickly|soon|urgent(?:ly)?|no rush|fast|immediately|right away|jaldi(?: chahiye)?|jald se jald|fatafat|turant|abhi chahiye)\b/gi,
   },
   {
     field: 'budget',
     status: 'unclear',
     rule: 'vague cost',
-    reason: 'Expresses cost expectations without an exact amount or range.',
+    reason: 'Mentions cost without a clear range.',
     re: /\b(cheap|affordable|low[- ]budget|budget[- ]friendly|pocket[- ]friendly|reasonable(?: price| rate)?|sasta|kam budget|thoda sasta)\b/gi,
   },
   {
     status: 'unclear',
     rule: 'subjective style',
-    reason: 'Style adjective that can be interpreted differently without examples.',
+    reason: 'Style word that can mean different things.',
     re: /\b(modern|simple|clean|nice|cool|professional|premium|attractive|user[- ]friendly|sleek|minimal(?:ist)?|trendy|fresh|polished|badhiya|shaandar|sundar|achha|accha|easy[- ]to[- ]use)\b/gi,
   },
 ];
 
-// "no rush", "no later than" and "no more than" are not exclusions
+// "no rush", "no later than", "no more than", "not sure", and "not only" are not exclusions
 const NEGATION =
-  /\b(no(?! (?:rush|later|more)\b)|without|skip|exclude|don['’]?t (?:need|want)|do not (?:need|want)|not needed|bina)\b/i;
+  /\b(no(?! (?:rush|later|more)\b)|not(?! (?:sure|only)\b)|without|skip|exclude|don['’]?t (?:need|want)|do not (?:need|want)|bina)\b/i;
 
 // Hinglish trailing negation: e.g. "blog nahi chahiye"
 const TRAILING_NEGATION = /\b(nahi chahiye|nhi chahiye|nahi banana|mat banana|mat lagana|not required|not needed)\b/i;
@@ -176,8 +185,56 @@ export const verifySpan = (text: string, f: Pick<Finding, 'quote' | 'start' | 'e
 
 const GREETING_RE = /^(hi|hello|hey|namaste|dear|thanks|thank you|regards|cheers|best)\b.{0,22}$/i;
 
-// Words inside a matched clause that still deserve human review if they carry meaningful scope/intent
-const UNCAUGHT_NOTE_RE = /\b(special|feel|vibe|like [a-z0-9]+|members ko|customers should|users should|so that|must be|should also|ideally|maybe|probably|roughly|around)\b/i;
+// Words that are structural filler — used only to decide whether an unmatched leftover phrase carries real meaning
+const FILLER_WORDS = new Set([
+  'a', 'an', 'the', 'and', 'or', 'but', 'with', 'for', 'of', 'to', 'in', 'on', 'at', 'by', 'from', 'as', 'is', 'are',
+  'be', 'it', 'this', 'that', 'these', 'those', 'my', 'our', 'your', 'we', 'i', 'me', 'us', 'you', 'want', 'need',
+  'needs', 'make', 'build', 'create', 'have', 'has', 'had', 'do', 'does', 'did', 'will', 'would', 'should', 'could',
+  'can', 'may', 'no', 'not', 'without', 'skip', 'dont', "don't", 'just', 'also', 'very', 'really', 'so', 'if', 'then',
+  'launch', 'budget', 'deadline', 'pay', 'using', 'via', 'like', 'some', 'any', 'all', 'up', 'out', 'hai', 'ka', 'ki',
+  'ke', 'ko', 'me', 'mein', 'bhi', 'chahiye', 'karna', 'banana', 'bhai', 'actually', 'or', 'maybe', 'probably',
+]);
+
+function countMeaningfulWords(segment: string): number {
+  const words = segment.toLowerCase().match(/[a-z0-9]+/g) ?? [];
+  return words.filter(w => w.length >= 3 && !FILLER_WORDS.has(w)).length;
+}
+
+function findUncoveredSegments(
+  clauseText: string,
+  clauseStart: number,
+  clauseFindings: { start: number; end: number }[],
+) {
+  const spans = clauseFindings
+    .map(f => ({ start: Math.max(0, f.start - clauseStart), end: Math.min(clauseText.length, f.end - clauseStart) }))
+    .filter(s => s.end > s.start)
+    .sort((a, b) => a.start - b.start);
+
+  const gaps: { start: number; end: number; text: string }[] = [];
+  let cursor = 0;
+
+  const pushGap = (from: number, to: number) => {
+    const raw = clauseText.slice(from, to);
+    const trimmed = raw.replace(/^[\s,.;:!?&–—-]+|[\s,.;:!?&–—-]+$/g, '');
+    if (!trimmed) return;
+    // Also trim dangling connectors at edges ("and pay by" -> strip)
+    const cleaned = trimmed.replace(/\s+(?:and|or|with|by|for|to|of|in|on|pay)$/i, '').replace(/^(?:and|or|with|by|for)\s+/i, '');
+    if (cleaned.length < 10) return;
+    if (countMeaningfulWords(cleaned) < 2) return;
+    const rel = raw.indexOf(cleaned);
+    if (rel === -1) return;
+    const start = clauseStart + from + rel;
+    gaps.push({ start, end: start + cleaned.length, text: cleaned });
+  };
+
+  for (const s of spans) {
+    if (s.start > cursor) pushGap(cursor, s.start);
+    cursor = Math.max(cursor, s.end);
+  }
+  if (cursor < clauseText.length) pushGap(cursor, clauseText.length);
+
+  return gaps;
+}
 
 export function generateQuestions(findings: Finding[], missing: Field[]): ClientQuestion[] {
   const questions: ClientQuestion[] = [];
@@ -389,29 +446,22 @@ export function analyze(text: string): Result {
       rawFindings.push({
         status: 'review',
         rule: 'no rule matched',
-        reason: 'No keyword rule matched this clause — review it manually so nothing is missed.',
+        reason: 'Needs a quick manual look so nothing is missed.',
         quote: c.text,
         start: c.start,
         end: c.end,
       });
-    } else if (hits > 0 && c.text.length > 24 && UNCAUGHT_NOTE_RE.test(c.text)) {
-      // Flag subjective/qualitative note left inside a clause that already had a match
-      const noteMatch = UNCAUGHT_NOTE_RE.exec(c.text);
-      if (noteMatch) {
-        const start = c.start + noteMatch.index;
-        const alreadyCovered = rawFindings.some(
-          f => start >= f.start && start + noteMatch[0].length <= f.end,
-        );
-        if (!alreadyCovered) {
-          rawFindings.push({
-            status: 'review',
-            rule: 'extra nuance in clause',
-            reason: 'Clause already matched another rule, but contains extra phrasing worth double-checking.',
-            quote: noteMatch[0],
-            start,
-            end: start + noteMatch[0].length,
-          });
-        }
+    } else if (hits > 0) {
+      const clauseFindings = rawFindings.filter(f => f.start >= c.start && f.end <= c.end);
+      for (const gap of findUncoveredSegments(c.text, c.start, clauseFindings)) {
+        rawFindings.push({
+          status: 'review',
+          rule: 'extra nuance in clause',
+          reason: 'Part of this sentence was not covered by a rule — check if it needs a note.',
+          quote: gap.text,
+          start: gap.start,
+          end: gap.end,
+        });
       }
     }
   }
