@@ -52,7 +52,7 @@ export function SourceViewer({ text, findings, activeId, filterStatus = 'all', o
 
   return (
     <div
-      className="whitespace-pre-wrap break-words text-[14px] leading-[1.85] text-zinc-800"
+      className="whitespace-pre-wrap break-words text-[16.5px] leading-[1.95] text-slate-800"
       aria-label="Original client request with highlighted source quotes"
     >
       {segments.map((seg, i) => {
@@ -71,9 +71,9 @@ export function SourceViewer({ text, findings, activeId, filterStatus = 'all', o
             }}
             type="button"
             onClick={() => onSelect(f.id)}
-            title={`${meta.label} · ${f.rule} [${f.start}–${f.end}]`}
+            title={`${meta.label} · ${f.rule}`}
             aria-pressed={isActive}
-            className={`inline rounded-[2px] px-0.5 text-left transition-opacity ${meta.highlightClass} ${
+            className={`inline rounded-[3px] px-1 py-0.5 text-left font-medium transition-all ${meta.highlightClass} ${
               isActive ? 'span-active relative z-10' : ''
             } ${dimmed ? 'opacity-25 hover:opacity-75' : 'opacity-100'}`}
           >

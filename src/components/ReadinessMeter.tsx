@@ -1,10 +1,11 @@
 import { FIELDS, FIELD_LABELS, type Field } from '../engine';
+import { Check, AlertTriangle, CircleDashed } from 'lucide-react';
 
 interface ReadinessMeterProps {
   settled: Field[];
   unclearFields: Field[];
   missing: Field[];
-  compact?: boolean;
+  variant?: 'sidebar' | 'panel';
   onSelectField?: (field: Field) => void;
 }
 
@@ -12,7 +13,7 @@ export function ReadinessMeter({
   settled,
   unclearFields,
   missing,
-  compact = false,
+  variant = 'panel',
   onSelectField,
 }: ReadinessMeterProps) {
   const total = FIELDS.length;
@@ -20,17 +21,48 @@ export function ReadinessMeter({
   const unclearCount = unclearFields.filter(f => !settled.includes(f)).length;
   const missingCount = missing.length;
 
-  if (compact) {
+  const radius = 19;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference - (settledCount / total) * circumference;
+
+  if (variant === 'sidebar') {
     return (
-      <div aria-label="Brief readiness" className="space-y-2">
-        <div className="flex items-center justify-between text-[11.5px]">
-          <span className="font-medium text-zinc-700">Readiness</span>
-          <span className="tabular-nums font-medium text-zinc-500">
-            {settledCount} / {total}
-          </span>
+      <div
+        aria-label="Brief readiness"
+        className="rounded-xl border border-slate-800 bg-slate-900/90 p-3 text-slate-200"
+      >
+        <div className="flex items-center gap-3">
+          <div className="relative h-12 w-12 shrink-0" aria-hidden="true">
+            <svg className="h-12 w-12 -rotate-90" viewBox="0 0 48 48">
+              <circle cx="24" cy="24" r={radius} fill="none" stroke="rgba(148,163,184,0.18)" strokeWidth="4.5" />
+              <circle
+                cx="24"
+                cy="24"
+                r={radius}
+                fill="none"
+                stroke="#6366f1"
+                strokeWidth="4.5"
+                strokeLinecap="round"
+                strokeDasharray={circumference}
+                strokeDashoffset={offset}
+                className="transition-all duration-500 ease-out"
+              />
+            </svg>
+            <span className="tabular-nums absolute inset-0 flex items-center justify-center text-[11px] font-bold text-white">
+              {settledCount}/{total}
+            </span>
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-white">
+              {settledCount} of {total} settled
+            </p>
+            <p className="mt-0.5 text-[11px] text-slate-400">
+              {unclearCount > 0 ? `${unclearCount} unclear` : '0 unclear'} · {missingCount} missing
+            </p>
+          </div>
         </div>
         <div
-          className="flex h-1 w-full gap-0.5 overflow-hidden rounded-full bg-zinc-200/80"
+          className="mt-2.5 flex h-1 w-full gap-0.5 overflow-hidden rounded-full"
           role="img"
           aria-label={`${settledCount} settled, ${unclearCount} unclear, ${missingCount} missing out of ${total} fields`}
         >
@@ -41,16 +73,13 @@ export function ReadinessMeter({
               <div
                 key={field}
                 title={`${FIELD_LABELS[field]}: ${isSettled ? 'Settled' : isUnclear ? 'Unclear' : 'Missing'}`}
-                className={`h-full flex-1 transition-colors ${
-                  isSettled ? 'bg-zinc-900' : isUnclear ? 'bg-amber-400' : 'bg-zinc-200'
+                className={`h-full flex-1 rounded-full ${
+                  isSettled ? 'bg-indigo-400' : isUnclear ? 'bg-amber-400' : 'bg-slate-700'
                 }`}
               />
             );
           })}
         </div>
-        <p className="text-[11px] text-zinc-500">
-          {settledCount === total ? 'All fields settled' : `${unclearCount + missingCount} open field${unclearCount + missingCount === 1 ? '' : 's'}`}
-        </p>
       </div>
     );
   }
@@ -65,14 +94,21 @@ export function ReadinessMeter({
             key={field}
             type="button"
             onClick={() => onSelectField?.(field)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2 py-1 text-[11px] font-medium text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50"
+            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+              isSettled
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                : isUnclear
+                  ? 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                  : 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
+            }`}
           >
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                isSettled ? 'bg-emerald-600' : isUnclear ? 'bg-amber-500' : 'bg-red-500'
-              }`}
-              aria-hidden="true"
-            />
+            {isSettled ? (
+              <Check className="h-3 w-3" aria-hidden="true" />
+            ) : isUnclear ? (
+              <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+            ) : (
+              <CircleDashed className="h-3 w-3" aria-hidden="true" />
+            )}
             <span>{FIELD_LABELS[field]}</span>
           </button>
         );
