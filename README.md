@@ -22,6 +22,7 @@ npm test         # run Vitest suite
 npm run typecheck
 npm run build    # production build in dist/
 ```
+## Live Demo: https://briefready-gamma-seven.vercel.app/
 
 ## AI disclosure
 
