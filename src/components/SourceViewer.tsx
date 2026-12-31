@@ -1,12 +1,11 @@
 import { useEffect, useRef } from 'react';
-import type { Finding, Status } from '../engine';
+import type { Finding } from '../engine';
 import { STATUS_META } from './FindingBadges';
 
 interface SourceViewerProps {
   text: string;
   findings: Finding[];
   activeId: string | null;
-  filterStatus?: Status | 'all';
   onSelect: (id: string) => void;
 }
 
@@ -39,7 +38,7 @@ function buildSegments(text: string, findings: Finding[]): Segment[] {
   return segments;
 }
 
-export function SourceViewer({ text, findings, activeId, filterStatus = 'all', onSelect }: SourceViewerProps) {
+export function SourceViewer({ text, findings, activeId, onSelect }: SourceViewerProps) {
   const spanRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   useEffect(() => {
@@ -52,8 +51,8 @@ export function SourceViewer({ text, findings, activeId, filterStatus = 'all', o
 
   return (
     <div
-      className="whitespace-pre-wrap break-words text-[16.5px] leading-[1.95] text-slate-800"
-      aria-label="Original client request with highlighted source quotes"
+      className="whitespace-pre-wrap break-words text-[1.05rem] leading-[1.9] text-[#222222]"
+      aria-label="Original message with highlighted phrases"
     >
       {segments.map((seg, i) => {
         if (!seg.finding) {
@@ -62,7 +61,6 @@ export function SourceViewer({ text, findings, activeId, filterStatus = 'all', o
         const f = seg.finding;
         const meta = STATUS_META[f.status];
         const isActive = activeId === f.id;
-        const dimmed = filterStatus !== 'all' && f.status !== filterStatus;
         return (
           <button
             key={f.id}
@@ -71,11 +69,10 @@ export function SourceViewer({ text, findings, activeId, filterStatus = 'all', o
             }}
             type="button"
             onClick={() => onSelect(f.id)}
-            title={`${meta.label} · ${f.rule}`}
             aria-pressed={isActive}
-            className={`inline rounded-[3px] px-1 py-0.5 text-left font-medium transition-all ${meta.highlightClass} ${
-              isActive ? 'span-active relative z-10' : ''
-            } ${dimmed ? 'opacity-25 hover:opacity-75' : 'opacity-100'}`}
+            className={`inline border-0 px-1 py-0.5 text-left text-[1.05rem] leading-[1.9] ${meta.highlightStyle} ${
+              isActive ? 'span-active' : ''
+            }`}
           >
             {seg.text}
           </button>
