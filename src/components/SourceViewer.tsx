@@ -15,7 +15,6 @@ interface Segment {
   finding?: Finding;
 }
 
-/** Splits source text into non-overlapping segments using exact verified spans. */
 function buildSegments(text: string, findings: Finding[]): Segment[] {
   const sorted = [...findings]
     .filter(f => f.start >= 0 && f.end <= text.length && f.end > f.start && text.slice(f.start, f.end) === f.quote)
@@ -53,7 +52,7 @@ export function SourceViewer({ text, findings, activeId, filterStatus = 'all', o
 
   return (
     <div
-      className="whitespace-pre-wrap break-words text-[15px] leading-[1.9] text-[#1D2521]"
+      className="whitespace-pre-wrap break-words text-[14px] leading-[1.85] text-zinc-800"
       aria-label="Original client request with highlighted source quotes"
     >
       {segments.map((seg, i) => {
@@ -72,11 +71,11 @@ export function SourceViewer({ text, findings, activeId, filterStatus = 'all', o
             }}
             type="button"
             onClick={() => onSelect(f.id)}
-            title={`${meta.label} · ${f.rule} (click to inspect)`}
+            title={`${meta.label} · ${f.rule} [${f.start}–${f.end}]`}
             aria-pressed={isActive}
-            className={`inline rounded-[5px] px-1.5 py-0.5 text-left font-medium transition-all duration-150 ${meta.highlightClass} ${
+            className={`inline rounded-[2px] px-0.5 text-left transition-opacity ${meta.highlightClass} ${
               isActive ? 'span-active relative z-10' : ''
-            } ${dimmed ? 'opacity-25 hover:opacity-80' : 'opacity-100'}`}
+            } ${dimmed ? 'opacity-25 hover:opacity-75' : 'opacity-100'}`}
           >
             {seg.text}
           </button>
