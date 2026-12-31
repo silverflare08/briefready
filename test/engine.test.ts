@@ -86,6 +86,40 @@ describe('BriefReady engine — core extraction', () => {
     has(t, 'Done when all pages work on mobile', 'confirmed');
     expect(analyze(t).settled).toEqual(['content', 'done']);
   });
+
+  it('extracts budget without currency symbol and deadline with number words', () => {
+    const t = 'Budget is 20k. Need it in two weeks.';
+    const res = analyze(t);
+    expect(res.findings).toContainEqual(expect.objectContaining({ field: 'budget', status: 'confirmed' }));
+    expect(res.findings).toContainEqual(expect.objectContaining({ field: 'deadline', status: 'confirmed' }));
+    expect(res.settled).toContain('budget');
+    expect(res.settled).toContain('deadline');
+    res.findings.forEach(f => expect(verifySpan(t, f)).toBe(true));
+  });
+
+  it('extracts bare dates and Hinglish durations as confirmed deadlines', () => {
+    const bareDate = 'Deadline is 15th August';
+    expect(analyze(bareDate).findings).toContainEqual(expect.objectContaining({ field: 'deadline', status: 'confirmed' }));
+    expect(analyze(bareDate).settled).toContain('deadline');
+
+    const hinglish = 'Website 10 din me launch karna hai';
+    expect(analyze(hinglish).findings).toContainEqual(expect.objectContaining({ field: 'deadline', status: 'confirmed' }));
+    expect(analyze(hinglish).settled).toContain('deadline');
+  });
+
+  it('handles plain "not" negation for deliverables', () => {
+    const t = 'Make an app for my gym, not a website';
+    has(t, 'app', 'confirmed');
+    has(t, 'website', 'excluded');
+  });
+
+  it('does not silently drop meaningful unmatched text in a clause', () => {
+    const t = 'I want people to order cakes online and pay by UPI';
+    const res = analyze(t);
+    const coversOrder = res.findings.some(f => f.quote.toLowerCase().includes('order cakes'));
+    expect(coversOrder).toBe(true);
+    res.findings.forEach(f => expect(verifySpan(t, f)).toBe(true));
+  });
 });
 
 describe('BriefReady engine — Hinglish & multi-meaning clauses', () => {
