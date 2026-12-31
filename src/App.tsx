@@ -17,36 +17,41 @@ import { SAMPLE_REQUESTS } from './samples';
 import { BriefReadyLogo } from './components/Logo';
 import { SourceViewer } from './components/SourceViewer';
 import { STATUS_META } from './components/FindingBadges';
+import { SavedRequestsDrawer, type SavedRequest } from './components/SavedRequestsDrawer';
 import { ReviewTab } from './components/tabs/ReviewTab';
 import { BriefTab } from './components/tabs/BriefTab';
 import { ChecklistTab, type ChecklistItem } from './components/tabs/ChecklistTab';
 import { QuestionsTab } from './components/tabs/QuestionsTab';
 import { ExportTab } from './components/tabs/ExportTab';
 
-const STORAGE_KEY = 'briefready_app_v6';
+const HISTORY_KEY = 'briefready_saved_requests_v1';
+const ACTIVE_ID_KEY = 'briefready_active_id_v1';
 
 type TabId = 'review' | 'brief' | 'checklist' | 'questions' | 'export';
 
-interface PersistedState {
-  sourceText: string;
-  hasAnalyzed: boolean;
-  statusOverrides: Record<string, Status>;
-  dismissedFindings: string[];
-  brief: BriefDraft | null;
-  checklist: ChecklistItem[];
-  dismissedQuestions: string[];
-  deselectedQuestions: string[];
-  customQuestions: ClientQuestion[];
+function loadHistory(): SavedRequest[] {
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as SavedRequest[]) : [];
+  } catch {
+    return [];
+  }
 }
 
-function loadState(): PersistedState | null {
+function loadActiveId(): string | null {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw) as PersistedState;
+    return localStorage.getItem(ACTIVE_ID_KEY);
   } catch {
     return null;
   }
+}
+
+function makeTitle(text: string): string {
+  const clean = text.trim().replace(/\s+/g, ' ');
+  if (!clean) return 'Untitled request';
+  return clean.length > 46 ? `${clean.slice(0, 45)}…` : clean;
 }
 
 function buildChecklist(findings: Finding[], openFields: Field[]): ChecklistItem[] {
@@ -87,20 +92,28 @@ function buildChecklist(findings: Finding[], openFields: Field[]): ChecklistItem
 }
 
 export default function App() {
-  const saved = useMemo(() => loadState(), []);
+  const initialHistory = useMemo(() => loadHistory(), []);
+  const initialActiveId = useMemo(() => loadActiveId(), []);
+  const initialItem = useMemo(
+    () => initialHistory.find(item => item.id === initialActiveId) ?? null,
+    [initialHistory, initialActiveId],
+  );
 
-  const [sourceText, setSourceText] = useState(saved?.sourceText ?? '');
-  const [hasAnalyzed, setHasAnalyzed] = useState(saved?.hasAnalyzed ?? false);
+  const [savedRequests, setSavedRequests] = useState<SavedRequest[]>(initialHistory);
+  const [currentId, setCurrentId] = useState<string | null>(initialItem?.id ?? null);
+  const [sourceText, setSourceText] = useState(initialItem?.sourceText ?? '');
+  const [hasAnalyzed, setHasAnalyzed] = useState(Boolean(initialItem));
   const [editingSource, setEditingSource] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<TabId>('review');
   const [activeFindingId, setActiveFindingId] = useState<string | null>(null);
-  const [statusOverrides, setStatusOverrides] = useState<Record<string, Status>>(saved?.statusOverrides ?? {});
-  const [dismissedFindings, setDismissedFindings] = useState<string[]>(saved?.dismissedFindings ?? []);
-  const [brief, setBrief] = useState<BriefDraft | null>(saved?.brief ?? null);
-  const [checklist, setChecklist] = useState<ChecklistItem[]>(saved?.checklist ?? []);
-  const [dismissedQuestions, setDismissedQuestions] = useState<string[]>(saved?.dismissedQuestions ?? []);
-  const [deselectedQuestions, setDeselectedQuestions] = useState<string[]>(saved?.deselectedQuestions ?? []);
-  const [customQuestions, setCustomQuestions] = useState<ClientQuestion[]>(saved?.customQuestions ?? []);
+  const [statusOverrides, setStatusOverrides] = useState<Record<string, Status>>(initialItem?.statusOverrides ?? {});
+  const [dismissedFindings, setDismissedFindings] = useState<string[]>(initialItem?.dismissedFindings ?? []);
+  const [brief, setBrief] = useState<BriefDraft | null>(initialItem?.brief ?? null);
+  const [checklist, setChecklist] = useState<ChecklistItem[]>(initialItem?.checklist ?? []);
+  const [dismissedQuestions, setDismissedQuestions] = useState<string[]>(initialItem?.dismissedQuestions ?? []);
+  const [deselectedQuestions, setDeselectedQuestions] = useState<string[]>(initialItem?.deselectedQuestions ?? []);
+  const [customQuestions, setCustomQuestions] = useState<ClientQuestion[]>(initialItem?.customQuestions ?? []);
   const [inputError, setInputError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -150,35 +163,55 @@ export default function App() {
 
   const effectiveBrief: BriefDraft = useMemo(() => brief ?? buildInitialBrief(rawResult), [brief, rawResult]);
 
-  // Autosave to localStorage
+  // Persist current analysed request into savedRequests automatically
   useEffect(() => {
-    const payload: PersistedState = {
+    if (!hasAnalyzed || !currentId || !sourceText.trim()) return;
+    const entry: SavedRequest = {
+      id: currentId,
+      title: makeTitle(sourceText),
+      updatedAt: new Date().toISOString(),
       sourceText,
-      hasAnalyzed,
+      settledCount: readiness.settled.length,
       statusOverrides,
       dismissedFindings,
-      brief,
+      brief: effectiveBrief,
       checklist,
       dismissedQuestions,
       deselectedQuestions,
       customQuestions,
     };
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-    } catch {
-      // ignore storage errors
-    }
+    setSavedRequests(prev => {
+      const rest = prev.filter(item => item.id !== currentId);
+      const next = [entry, ...rest].slice(0, 50); // keep up to 50 saved requests
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
+      } catch {
+        // ignore quota errors
+      }
+      return next;
+    });
   }, [
-    sourceText,
     hasAnalyzed,
+    currentId,
+    sourceText,
+    readiness.settled.length,
     statusOverrides,
     dismissedFindings,
-    brief,
+    effectiveBrief,
     checklist,
     dismissedQuestions,
     deselectedQuestions,
     customQuestions,
   ]);
+
+  useEffect(() => {
+    try {
+      if (currentId) localStorage.setItem(ACTIVE_ID_KEY, currentId);
+      else localStorage.removeItem(ACTIVE_ID_KEY);
+    } catch {
+      // ignore
+    }
+  }, [currentId]);
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -187,6 +220,7 @@ export default function App() {
       const isTyping = target && ['INPUT', 'TEXTAREA'].includes(target.tagName);
       if (e.key === 'Escape') {
         setActiveFindingId(null);
+        setDrawerOpen(false);
         return;
       }
       if (!hasAnalyzed || isTyping || activeTab !== 'review' || findings.length === 0) return;
@@ -212,7 +246,7 @@ export default function App() {
 
   const showNotice = (msg: string) => setNotice(msg);
 
-  const handleAnalyze = (textToAnalyze?: string) => {
+  const handleAnalyze = (textToAnalyze?: string, keepCurrentId = false) => {
     const target = textToAnalyze ?? sourceText;
     if (!target.trim()) {
       setInputError('Paste a client message or pick a sample request first.');
@@ -225,6 +259,8 @@ export default function App() {
     }
     setInputError(null);
     const res = analyze(target);
+    const nextId = keepCurrentId && currentId ? currentId : `req-${Date.now()}`;
+    setCurrentId(nextId);
     setSourceText(target);
     setHasAnalyzed(true);
     setEditingSource(false);
@@ -239,11 +275,12 @@ export default function App() {
     setActiveTab('review');
   };
 
-  const handleReset = () => {
-    if (hasAnalyzed && sourceText.trim().length > 0) {
-      const ok = window.confirm('Start a new request? This clears your current message and saved edits.');
-      if (!ok) return;
+  // Start a new blank request WITHOUT deleting the previous one
+  const handleNewRequest = () => {
+    if (hasAnalyzed && sourceText.trim()) {
+      showNotice('Previous request kept in Saved requests.');
     }
+    setCurrentId(null);
     setSourceText('');
     setHasAnalyzed(false);
     setEditingSource(false);
@@ -256,12 +293,58 @@ export default function App() {
     setDeselectedQuestions([]);
     setCustomQuestions([]);
     setInputError(null);
+    setTimeout(() => composerRef.current?.focus(), 40);
+  };
+
+  const handleOpenSaved = (item: SavedRequest) => {
+    setCurrentId(item.id);
+    setSourceText(item.sourceText);
+    setStatusOverrides(item.statusOverrides ?? {});
+    setDismissedFindings(item.dismissedFindings ?? []);
+    setBrief(item.brief);
+    setChecklist(item.checklist ?? []);
+    setDismissedQuestions(item.dismissedQuestions ?? []);
+    setDeselectedQuestions(item.deselectedQuestions ?? []);
+    setCustomQuestions(item.customQuestions ?? []);
+    setActiveFindingId(null);
+    setEditingSource(false);
+    setHasAnalyzed(true);
+    setActiveTab('review');
+    setDrawerOpen(false);
+  };
+
+  const handleDeleteSaved = (id: string) => {
+    setSavedRequests(prev => {
+      const next = prev.filter(item => item.id !== id);
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+    if (id === currentId) {
+      setCurrentId(null);
+      setSourceText('');
+      setHasAnalyzed(false);
+    }
+    showNotice('Saved request deleted.');
+  };
+
+  const handleClearAllSaved = () => {
+    if (!window.confirm('Delete all saved requests from this browser?')) return;
+    setSavedRequests([]);
+    setCurrentId(null);
+    setSourceText('');
+    setHasAnalyzed(false);
+    setDrawerOpen(false);
     try {
-      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(HISTORY_KEY);
+      localStorage.removeItem(ACTIVE_ID_KEY);
     } catch {
       // ignore
     }
-    setTimeout(() => composerRef.current?.focus(), 40);
+    showNotice('All saved requests deleted.');
   };
 
   const handleSelectFinding = (id: string, switchTab = false) => {
@@ -366,33 +449,47 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#222222]">
-      {/* Navy top header with BriefReady logo */}
-      <header className="no-print bg-[#1f3a5f] text-white">
-        <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-10">
+      {/* Fuller, balanced navy header */}
+      <header className="no-print border-b-2 border-[#162b47] bg-[#1f3a5f] text-white">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6 lg:px-10">
           <a
             href="#top"
             onClick={e => {
               e.preventDefault();
-              if (hasAnalyzed) handleReset();
+              if (hasAnalyzed) handleNewRequest();
             }}
-            className="flex items-center gap-3 text-white no-underline hover:opacity-95"
+            className="flex items-center gap-3.5 text-white no-underline hover:opacity-95"
           >
-            <BriefReadyLogo size={40} />
+            <BriefReadyLogo size={46} />
             <div>
-              <span className="block text-[1.45rem] font-bold leading-none tracking-tight text-white">
+              <span className="block text-[1.75rem] font-bold leading-none tracking-tight text-white">
                 BriefReady
               </span>
-              <span className="mt-0.5 block text-[0.86rem] text-[#dce6f2]">
+              <span className="mt-1 block text-[0.94rem] text-[#dce6f2]">
                 Turn a client message into a clear brief with exact quotes.
               </span>
             </div>
           </a>
 
-          {hasAnalyzed && (
-            <button type="button" onClick={handleReset} className="header-link">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="hidden border-r border-[#49678d] pr-3 text-[0.9rem] text-[#dce6f2] lg:inline">
+              Private · saved in your browser
+            </span>
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              className="header-link"
+            >
+              Saved requests ({savedRequests.length})
+            </button>
+            <button
+              type="button"
+              onClick={handleNewRequest}
+              className="header-link border-white bg-[#2b6b3f] hover:bg-[#235834]"
+            >
               New request
             </button>
-          )}
+          </div>
         </div>
       </header>
 
@@ -408,21 +505,20 @@ export default function App() {
         )}
 
         {!hasAnalyzed ? (
-          /* ===================== BALANCED 50/50 LANDING PAGE ===================== */
+          /* ===================== BALANCED LANDING PAGE ===================== */
           <div className="space-y-7">
             <div className="border-b border-[#c9d1d9] pb-5">
               <h1 className="text-[1.85rem] font-bold leading-tight text-[#222222] sm:text-[2.1rem]">
                 Review a client project request
               </h1>
-              <p className="mt-2 max-w-[78ch] text-[1.02rem] text-[#444444]">
+              <p className="mt-2 max-w-[82ch] text-[1.02rem] text-[#444444]">
                 Paste a message from email or chat. BriefReady keeps the original text visible, marks what is confirmed,
-                out of scope, unclear, or missing, and prepares questions to send before you quote. Everything stays in
-                your browser.
+                out of scope, unclear, or missing, and saves every request automatically so you can revisit it anytime.
               </p>
             </div>
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
-              {/* Left column (7/12): Message input */}
+              {/* Left (7/12): Message input */}
               <section className="flex flex-col border border-[#c9d1d9] bg-[#eef2f6] p-5 sm:p-6 lg:col-span-7">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <label htmlFor="client-request-input" className="text-[1.15rem] font-bold text-[#222222]">
@@ -465,45 +561,73 @@ export default function App() {
                 </div>
               </section>
 
-              {/* Right column (5/12): Sample requests */}
-              <section className="flex flex-col border border-[#c9d1d9] bg-white lg:col-span-5">
-                <div className="border-b border-[#c9d1d9] bg-[#eef2f6] px-5 py-3.5">
-                  <h2 className="text-[1.15rem] font-bold text-[#222222]">Try a sample request</h2>
-                  <p className="mt-0.5 text-[0.9rem] text-[#555555]">
-                    Open any example to see how BriefReady breaks it down.
-                  </p>
-                </div>
-
-                <div className="divide-y divide-[#c9d1d9] flex-1">
-                  {SAMPLE_REQUESTS.map(sample => (
-                    <div
-                      key={sample.id}
-                      className="flex flex-col justify-between gap-2 px-5 py-4 sm:flex-row sm:items-center sm:gap-4"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-[1.02rem] font-bold text-[#222222]">
-                          {sample.label}{' '}
-                          <span className="ml-1 text-[0.85rem] font-normal text-[#555555]">({sample.tag})</span>
-                        </p>
-                        <p className="mt-0.5 text-[0.92rem] text-[#444444]">{sample.description}</p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleAnalyze(sample.text)}
-                        className="link-action shrink-0 text-left sm:text-right"
-                      >
-                        Open sample
+              {/* Right (5/12): Samples + recent saved requests */}
+              <div className="flex flex-col gap-6 lg:col-span-5">
+                {savedRequests.length > 0 && (
+                  <section className="border border-[#c9d1d9] bg-white">
+                    <div className="flex items-center justify-between border-b border-[#c9d1d9] bg-[#eef2f6] px-5 py-3">
+                      <h2 className="text-[1.1rem] font-bold text-[#222222]">Recent saved requests</h2>
+                      <button type="button" onClick={() => setDrawerOpen(true)} className="link-action text-[0.9rem]">
+                        View all ({savedRequests.length})
                       </button>
                     </div>
-                  ))}
-                </div>
-              </section>
+                    <div className="divide-y divide-[#c9d1d9]">
+                      {savedRequests.slice(0, 3).map(item => (
+                        <div key={item.id} className="flex items-center justify-between gap-3 px-5 py-3">
+                          <div className="min-w-0">
+                            <p className="truncate text-[0.98rem] font-semibold text-[#222222]">{item.title}</p>
+                            <p className="text-[0.84rem] text-[#555555]">
+                              {item.settledCount} of {FIELDS.length} settled
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenSaved(item)}
+                            className="link-action shrink-0"
+                          >
+                            Open
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                <section className="flex flex-1 flex-col border border-[#c9d1d9] bg-white">
+                  <div className="border-b border-[#c9d1d9] bg-[#eef2f6] px-5 py-3">
+                    <h2 className="text-[1.1rem] font-bold text-[#222222]">Try a sample request</h2>
+                  </div>
+
+                  <div className="divide-y divide-[#c9d1d9] flex-1">
+                    {SAMPLE_REQUESTS.map(sample => (
+                      <div
+                        key={sample.id}
+                        className="flex flex-col justify-between gap-2 px-5 py-3.5 sm:flex-row sm:items-center sm:gap-4"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-[1rem] font-bold text-[#222222]">
+                            {sample.label}{' '}
+                            <span className="ml-1 text-[0.84rem] font-normal text-[#555555]">({sample.tag})</span>
+                          </p>
+                          <p className="mt-0.5 text-[0.9rem] text-[#444444]">{sample.description}</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleAnalyze(sample.text)}
+                          className="link-action shrink-0 text-left sm:text-right"
+                        >
+                          Open sample
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </div>
             </div>
           </div>
         ) : (
-          /* ===================== BALANCED FULL-WIDTH WORKSPACE ===================== */
+          /* ===================== ANALYSED WORKSPACE ===================== */
           <div className="space-y-6">
-            {/* Title + plain progress text + samples */}
             <div className="flex flex-col gap-3 border-b border-[#c9d1d9] pb-4 lg:flex-row lg:items-end lg:justify-between">
               <div>
                 <h1 className="text-[1.85rem] font-bold leading-tight text-[#222222]">Project brief review</h1>
@@ -531,7 +655,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Horizontal tabs (smooth scroll on narrow phones, clean row on desktop) */}
             <nav
               aria-label="Brief sections"
               className="no-print no-scrollbar flex overflow-x-auto border-b border-[#c9d1d9]"
@@ -556,9 +679,7 @@ export default function App() {
               })}
             </nav>
 
-            {/* Equal balanced 50/50 split on desktop, cleanly stacked on phones */}
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-              {/* Left (5/12): Sticky original message */}
               <section className="no-print border border-[#c9d1d9] bg-[#eef2f6] p-5 lg:sticky lg:top-6 lg:col-span-5">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#c9d1d9] pb-2.5">
                   <h2 className="text-[1.15rem] font-bold text-[#222222]">Original message</h2>
@@ -580,7 +701,11 @@ export default function App() {
                       className="field-input resize-y"
                       aria-label="Edit client message"
                     />
-                    <button type="button" onClick={() => handleAnalyze(sourceText)} className="btn-primary">
+                    <button
+                      type="button"
+                      onClick={() => handleAnalyze(sourceText, true)}
+                      className="btn-primary"
+                    >
                       Re-analyse message
                     </button>
                   </div>
@@ -605,7 +730,6 @@ export default function App() {
                 )}
               </section>
 
-              {/* Right (7/12): Active tab content */}
               <section className="min-w-0 lg:col-span-7">
                 {activeTab === 'review' && (
                   <ReviewTab
@@ -669,11 +793,20 @@ export default function App() {
       <footer className="no-print mt-10 border-t border-[#c9d1d9] bg-[#eef2f6]">
         <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 py-4 text-[0.88rem] text-[#555555] sm:px-6 lg:px-10">
           <span>BriefReady runs entirely in your browser.</span>
-          <span>Autosaved edits stay on this device and can be cleared with New request.</span>
+          <span>Requests are saved automatically on this device.</span>
         </div>
       </footer>
 
-      {/* Print-only view */}
+      <SavedRequestsDrawer
+        open={drawerOpen}
+        items={savedRequests}
+        currentId={currentId}
+        onClose={() => setDrawerOpen(false)}
+        onOpen={handleOpenSaved}
+        onDelete={handleDeleteSaved}
+        onClearAll={handleClearAllSaved}
+      />
+
       {hasAnalyzed && (
         <section className="print-only hidden p-6">
           <h1 className="text-[24px] font-bold">BriefReady — Project brief</h1>
