@@ -1,8 +1,6 @@
 # BriefReady
 
-Turn a messy client message into a brief you can trust: what was said, what is vague, and what is still undecided.
-
-**Team:** Brew · **Participant:** Palak Mittal (solo) · **Event:** MeetAndHack Hackathon
+Turn a messy client message into a brief you can trust: what was said, what is vague, and what is still undecided. Freelancers and small teams often receive project requests over chat or email that skip pages, features, content ownership, deadlines, budget, or what counts as finished — leading to guesswork and rework. BriefReady sits between receiving a message and replying to it, keeping the original wording visible while separating Confirmed, Excluded, Unclear, and Missing details with exact source quotes, a checklist, and ready-to-send client questions.
 
 ## What it does
 
