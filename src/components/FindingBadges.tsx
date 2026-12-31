@@ -14,42 +14,42 @@ export const STATUS_META: Record<
 > = {
   confirmed: {
     label: 'Confirmed',
-    badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-    highlightClass: 'bg-emerald-100/90 text-emerald-950 border-b-2 border-emerald-500 hover:bg-emerald-200/80',
-    borderClass: 'border-emerald-200 bg-emerald-50/40',
-    dotClass: 'bg-emerald-500',
+    badgeClass: 'bg-[#E3F5EB] text-[#0D5434] border-[#B4DFC7]',
+    highlightClass: 'bg-[#D7F0E2] text-[#0A3C26] border-b-2 border-[#16794B] hover:bg-[#C3E8D3]',
+    borderClass: 'border-[#C5E5D3] bg-[#F2FBF6]',
+    dotClass: 'bg-[#16794B]',
     Icon: CheckCircle2,
   },
   excluded: {
     label: 'Excluded',
-    badgeClass: 'bg-slate-100 text-slate-700 border-slate-300',
-    highlightClass: 'bg-slate-200/80 text-slate-700 line-through decoration-slate-500 border-b-2 border-slate-400 hover:bg-slate-300/70',
-    borderClass: 'border-slate-300 bg-slate-50/70',
-    dotClass: 'bg-slate-500',
+    badgeClass: 'bg-[#ECEEF0] text-[#3B444E] border-[#CBD2D9]',
+    highlightClass: 'bg-[#E6E9ED] text-[#3E4852] line-through decoration-[#5E6873] border-b-2 border-[#7B8794] hover:bg-[#D8DEE4]',
+    borderClass: 'border-[#D5DBE1] bg-[#F6F7F8]',
+    dotClass: 'bg-[#616E7C]',
     Icon: Ban,
   },
   unclear: {
     label: 'Unclear',
-    badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
-    highlightClass: 'bg-amber-100/95 text-amber-950 border-b-2 border-amber-500 hover:bg-amber-200/80',
-    borderClass: 'border-amber-200 bg-amber-50/40',
-    dotClass: 'bg-amber-500',
+    badgeClass: 'bg-[#FEF3D8] text-[#854D0E] border-[#F6D38A]',
+    highlightClass: 'bg-[#FDEBC2] text-[#6B3D08] border-b-2 border-[#D48A14] hover:bg-[#FBDFA0]',
+    borderClass: 'border-[#F5D89B] bg-[#FFFAF0]',
+    dotClass: 'bg-[#D48A14]',
     Icon: AlertTriangle,
   },
   missing: {
     label: 'Missing',
-    badgeClass: 'bg-rose-50 text-rose-800 border-rose-200',
+    badgeClass: 'bg-[#FDE8E8] text-[#9B2020] border-[#F4C2C2]',
     highlightClass: '',
-    borderClass: 'border-rose-200 bg-rose-50/40',
-    dotClass: 'bg-rose-500',
+    borderClass: 'border-[#F3CCCC] bg-[#FFF5F5]',
+    dotClass: 'bg-[#C93B3B]',
     Icon: CircleDashed,
   },
   review: {
     label: 'Your review',
-    badgeClass: 'bg-violet-50 text-violet-800 border-violet-200',
-    highlightClass: 'bg-violet-100/90 text-violet-950 border-b-2 border-violet-400 hover:bg-violet-200/80',
-    borderClass: 'border-violet-200 bg-violet-50/40',
-    dotClass: 'bg-violet-500',
+    badgeClass: 'bg-[#EFEAFC] text-[#4C3299] border-[#D0C4F5]',
+    highlightClass: 'bg-[#EAE4FA] text-[#3B247D] border-b-2 border-[#7657D6] hover:bg-[#DDD4F7]',
+    borderClass: 'border-[#D8CEF6] bg-[#F8F6FE]',
+    dotClass: 'bg-[#7657D6]',
     Icon: HelpCircle,
   },
 };
@@ -59,8 +59,8 @@ export function StatusBadge({ status, compact = false }: { status: Status | 'mis
   const Icon = meta.Icon;
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border font-medium whitespace-nowrap ${meta.badgeClass} ${
-        compact ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-0.5 text-xs'
+      className={`inline-flex items-center gap-1 rounded-full border font-semibold whitespace-nowrap ${meta.badgeClass} ${
+        compact ? 'px-2 py-0.5 text-[10.5px]' : 'px-2.5 py-0.5 text-[11.5px]'
       }`}
     >
       <Icon className={compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} aria-hidden="true" />
