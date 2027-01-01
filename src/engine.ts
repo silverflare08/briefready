@@ -66,7 +66,7 @@ interface RuleDef {
 
 const NUMBER_WORD = '(?:\\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)';
 const MONTH_NAME = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*';
-const DAY_NAME = '(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|next week|next month)';
+const DAY_NAME = '(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|today|tonight|tomorrow|this week(?:end)?|this month|next week|next month|end of (?:the )?(?:day|week|month)|eod|eow|eom)';
 
 const RULES: RuleDef[] = [
   {
@@ -98,6 +98,9 @@ const RULES: RuleDef[] = [
     re: new RegExp(
       `\\b(?:by|before|in|within|until|till|on) (?:${DAY_NAME}|${NUMBER_WORD} (?:days?|weeks?|months?|din|haft[ea]|mahin[ea])|\\d{1,2}(?:st|nd|rd|th)? ${MONTH_NAME}|${MONTH_NAME} \\d{1,2}(?:st|nd|rd|th)?)\\b` +
         `|\\b${NUMBER_WORD} (?:din|haft[ea]|mahin[ea])(?: me(?:in)?)?\\b` +
+        `|\\b(?:kal|parso|aaj)(?: (?:tak|raat|sham|subah))?\\b` +
+        `|\\b(?:agle|is) (?:haft[ea]|mahin[ea])\\b` +
+        `|\\b(?:today|tonight|tomorrow|this week(?:end)?|this month|next week|next month|end of (?:the )?(?:day|week|month)|eod|eow|eom)\\b` +
         `|\\b(?:\\d{1,2}(?:st|nd|rd|th)? ${MONTH_NAME}|${MONTH_NAME} \\d{1,2}(?:st|nd|rd|th)?)\\b`,
       'gi',
     ),

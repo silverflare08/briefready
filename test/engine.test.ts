@@ -130,6 +130,16 @@ describe('BriefReady engine — Hinglish & multi-meaning clauses', () => {
     has('Landing page turant chahiye', 'turant', 'unclear');
   });
 
+  it('detects everyday English and Hinglish relative deadline words', () => {
+    const res1 = analyze('Need website kal tak');
+    expect(res1.findings).toContainEqual(expect.objectContaining({ field: 'deadline', status: 'confirmed' }));
+    expect(res1.settled).toContain('deadline');
+
+    for (const msg of ['Launch parso', 'Send aaj raat', 'Need it tomorrow', 'Finish by end of week', 'Deliver next week']) {
+      expect(analyze(msg).settled).toContain('deadline');
+    }
+  });
+
   it('detects Hinglish vague budget words', () => {
     has('sasta website chahiye', 'sasta', 'unclear');
     has('kam budget hai abhi', 'kam budget', 'unclear');
