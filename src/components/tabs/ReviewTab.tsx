@@ -5,6 +5,7 @@ import { StatusText, STATUS_META } from '../FindingBadges';
 interface ReviewTabProps {
   findings: Finding[];
   missing: Field[];
+  looksLikeRequest?: boolean;
   activeFindingId: string | null;
   onSelectFinding: (id: string) => void;
   onRelabel: (id: string, status: Status) => void;
@@ -29,6 +30,7 @@ function getAskClientText(f: Finding): string {
 export function ReviewTab({
   findings,
   missing,
+  looksLikeRequest = true,
   activeFindingId,
   onSelectFinding,
   onRelabel,
@@ -53,6 +55,16 @@ export function ReviewTab({
           Select any item to highlight its exact phrase in the original message.
         </p>
       </div>
+
+      {!looksLikeRequest && (
+        <div role="status" className="border border-[#c9d1d9] bg-[#ffefb8] px-4 py-3.5 text-[#222222]">
+          <p className="font-bold">This doesn’t look like a project request.</p>
+          <p className="mt-0.5 text-[0.95rem]">
+            No deliverable, feature, budget, deadline, or style wording was recognised. Paste a message describing what
+            should be built, or open a sample request.
+          </p>
+        </div>
+      )}
 
       {/* Desktop / Tablet bordered table */}
       <div className="hidden border border-[#c9d1d9] sm:block">
@@ -115,7 +127,7 @@ export function ReviewTab({
               );
             })}
 
-            {missing.length > 0 && (
+            {looksLikeRequest && missing.length > 0 && (
               <tr className="bg-white align-top">
                 <td className="border-r border-[#c9d1d9] px-3.5 py-3 whitespace-nowrap">
                   <StatusText status="missing" />
@@ -164,7 +176,7 @@ export function ReviewTab({
           );
         })}
 
-        {missing.length > 0 && (
+        {looksLikeRequest && missing.length > 0 && (
           <div className="bg-white px-4 py-3.5">
             <StatusText status="missing" />
             <p className="mt-1.5 text-[1rem] font-semibold text-[#222222]">

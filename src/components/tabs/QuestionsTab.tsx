@@ -4,6 +4,7 @@ import { buildQuestionsText, type ClientQuestion } from '../../engine';
 interface QuestionsTabProps {
   questions: ClientQuestion[];
   deselectedIds: string[];
+  looksLikeRequest?: boolean;
   onToggleSelect: (id: string) => void;
   onDelete: (id: string) => void;
   onAdd: (question: string) => void;
@@ -19,6 +20,7 @@ const PRIORITY_LABEL: Record<ClientQuestion['priority'], { text: string; cls: st
 export function QuestionsTab({
   questions,
   deselectedIds,
+  looksLikeRequest = true,
   onToggleSelect,
   onDelete,
   onAdd,
@@ -53,9 +55,16 @@ export function QuestionsTab({
       </div>
 
       {questions.length === 0 ? (
-        <p className="border border-[#c9d1d9] bg-[#eef2f6] p-4 text-[16px] text-[#222222]">
-          No open questions left.
-        </p>
+        <div className="border border-[#c9d1d9] bg-[#eef2f6] p-4 text-[16px] text-[#222222]">
+          {looksLikeRequest ? (
+            'No open questions left.'
+          ) : (
+            <>
+              <strong>This doesn’t look like a project request.</strong> No client questions were generated because
+              nothing in the message was recognised as project scope.
+            </>
+          )}
+        </div>
       ) : (
         <ol className="divide-y divide-[#c9d1d9] border border-[#c9d1d9] bg-white">
           {questions.map(q => {

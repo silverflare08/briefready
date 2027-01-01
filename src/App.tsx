@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   analyze,
+  buildBriefFromFindings,
   buildClientEmail,
   buildInitialBrief,
   buildMarkdownBrief,
@@ -353,14 +354,40 @@ export default function App() {
   };
 
   const handleRelabel = (id: string, status: Status) => {
-    setStatusOverrides(prev => ({ ...prev, [id]: status }));
-    showNotice(`Updated label to ${STATUS_META[status].label}.`);
+    const nextOverrides = { ...statusOverrides, [id]: status };
+    setStatusOverrides(nextOverrides);
+    const nextFindings = rawResult.findings
+      .filter(f => !dismissedFindings.includes(f.id))
+      .map(f => (nextOverrides[f.id] ? { ...f, status: nextOverrides[f.id] } : f));
+    setBrief(prev => buildBriefFromFindings(nextFindings, prev?.manualNotes ?? []));
+    const nextOpen = FIELDS.filter(field => {
+      const own = nextFindings.filter(f => f.field === field);
+      return !(own.some(f => f.status === 'confirmed' || f.status === 'excluded') && !own.some(f => f.status === 'unclear'));
+    });
+    setChecklist(prev => {
+      const manual = prev.filter(c => c.source === 'manual');
+      return [...buildChecklist(nextFindings, nextOpen), ...manual];
+    });
+    showNotice(`Updated label to ${STATUS_META[status].label}. Brief and email updated.`);
   };
 
   const handleDismissFinding = (id: string) => {
-    setDismissedFindings(prev => [...prev, id]);
+    const nextDismissed = [...dismissedFindings, id];
+    setDismissedFindings(nextDismissed);
     if (activeFindingId === id) setActiveFindingId(null);
-    showNotice('Item removed from review.');
+    const nextFindings = rawResult.findings
+      .filter(f => !nextDismissed.includes(f.id))
+      .map(f => (statusOverrides[f.id] ? { ...f, status: statusOverrides[f.id] } : f));
+    setBrief(prev => buildBriefFromFindings(nextFindings, prev?.manualNotes ?? []));
+    const nextOpen = FIELDS.filter(field => {
+      const own = nextFindings.filter(f => f.field === field);
+      return !(own.some(f => f.status === 'confirmed' || f.status === 'excluded') && !own.some(f => f.status === 'unclear'));
+    });
+    setChecklist(prev => {
+      const manual = prev.filter(c => c.source === 'manual');
+      return [...buildChecklist(nextFindings, nextOpen), ...manual];
+    });
+    showNotice('Item removed from review. Brief and email updated.');
   };
 
   const handleCopy = async (content: string, label: string) => {
@@ -657,7 +684,7 @@ export default function App() {
 
             <nav
               aria-label="Brief sections"
-              className="no-print no-scrollbar flex overflow-x-auto border-b border-[#c9d1d9]"
+              className="no-print flex flex-wrap gap-x-1 gap-y-1 border-b border-[#c9d1d9]"
             >
               {tabs.map(tab => {
                 const active = activeTab === tab.id;
@@ -667,9 +694,9 @@ export default function App() {
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
                     aria-current={active ? 'page' : undefined}
-                    className={`min-h-[46px] shrink-0 border border-b-0 px-5 py-2.5 text-[1rem] whitespace-nowrap ${
+                    className={`min-h-[44px] border px-3.5 py-2 text-[0.98rem] whitespace-nowrap sm:px-5 sm:text-[1rem] ${
                       active
-                        ? 'relative top-[1px] border-[#c9d1d9] bg-white font-bold text-[#222222]'
+                        ? 'border-[#c9d1d9] border-b-white bg-white font-bold text-[#222222] sm:relative sm:top-[1px]'
                         : 'border-transparent bg-transparent font-normal text-[#1a55a6] underline hover:bg-[#eef2f6]'
                     }`}
                   >
@@ -735,6 +762,7 @@ export default function App() {
                   <ReviewTab
                     findings={findings}
                     missing={readiness.missing}
+                    looksLikeRequest={rawResult.looksLikeRequest}
                     activeFindingId={activeFindingId}
                     onSelectFinding={id => handleSelectFinding(id)}
                     onRelabel={handleRelabel}
@@ -765,6 +793,7 @@ export default function App() {
                   <QuestionsTab
                     questions={allQuestions}
                     deselectedIds={deselectedQuestions}
+                    looksLikeRequest={rawResult.looksLikeRequest}
                     onToggleSelect={id =>
                       setDeselectedQuestions(prev =>
                         prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id],
