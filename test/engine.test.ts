@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   analyze,
+  buildBriefFromFindings,
   buildClientEmail,
   buildInitialBrief,
   buildMarkdownBrief,
@@ -226,5 +227,38 @@ describe('BriefReady engine — questions & exports', () => {
     expect(email).toContain('Out of scope: blog');
     expect(md).toContain('# Project Brief Draft');
     expect(md).toContain('3 of 7 fields settled');
+  });
+
+  it('flags random or empty text as not looking like a project request', () => {
+    const random = analyze('asdf qwer 12345');
+    expect(random.looksLikeRequest).toBe(false);
+    expect(random.questions).toEqual([]);
+
+    const empty = analyze('   ');
+    expect(empty.looksLikeRequest).toBe(false);
+    expect(empty.questions).toEqual([]);
+
+    const greeting = analyze('Hi there!');
+    expect(greeting.looksLikeRequest).toBe(false);
+    expect(greeting.questions).toEqual([]);
+
+    const real = analyze('Need a website');
+    expect(real.looksLikeRequest).toBe(true);
+    expect(real.questions.length).toBeGreaterThan(0);
+  });
+
+  it('recomputes brief and email when a finding is relabelled', () => {
+    const res = analyze('Need a 5-page site, no blog');
+    const relabelled = res.findings.map(f =>
+      f.quote === 'blog' ? { ...f, status: 'confirmed' as const } : f,
+    );
+    const updatedBrief = buildBriefFromFindings(relabelled, ['Existing note']);
+    expect(updatedBrief.exclusions).not.toContain('blog');
+    expect(updatedBrief.fields.features).toContain('blog');
+    expect(updatedBrief.manualNotes).toEqual(['Existing note']);
+
+    const email = buildClientEmail(updatedBrief, res.questions);
+    expect(email).toContain('Features: blog');
+    expect(email).not.toContain('Out of scope: blog');
   });
 });

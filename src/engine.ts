@@ -29,6 +29,7 @@ export interface Result {
   missing: Field[];
   unclearFields: Field[];
   questions: ClientQuestion[];
+  looksLikeRequest: boolean;
 }
 
 export const MAX_INPUT_LENGTH = 20_000;
@@ -396,7 +397,8 @@ export function analyze(text: string): Result {
       open: [...FIELDS],
       missing: [...FIELDS],
       unclearFields: [],
-      questions: generateQuestions([], [...FIELDS]),
+      questions: [],
+      looksLikeRequest: false,
     };
   }
 
@@ -510,9 +512,10 @@ export function analyze(text: string): Result {
   });
 
   const open = FIELDS.filter(f => !settled.includes(f));
-  const questions = generateQuestions(safe, missing);
+  const looksLikeRequest = safe.some(f => f.status === 'confirmed' || f.status === 'excluded' || f.status === 'unclear');
+  const questions = looksLikeRequest ? generateQuestions(safe, missing) : [];
 
-  return { findings: safe, settled, open, missing, unclearFields, questions };
+  return { findings: safe, settled, open, missing, unclearFields, questions, looksLikeRequest };
 }
 
 export interface BriefDraft {
@@ -521,11 +524,11 @@ export interface BriefDraft {
   manualNotes: string[];
 }
 
-export function buildInitialBrief(result: Result): BriefDraft {
+export function buildBriefFromFindings(findings: Finding[], manualNotes: string[] = []): BriefDraft {
   const fields = {} as Record<Field, string>;
   for (const field of FIELDS) {
-    const confirmed = result.findings.filter(f => f.field === field && f.status === 'confirmed');
-    const unclear = result.findings.filter(f => f.field === field && f.status === 'unclear');
+    const confirmed = findings.filter(f => f.field === field && f.status === 'confirmed');
+    const unclear = findings.filter(f => f.field === field && f.status === 'unclear');
     if (confirmed.length > 0 && unclear.length === 0) {
       fields[field] = Array.from(new Set(confirmed.map(f => f.quote))).join(', ');
     } else if (unclear.length > 0) {
@@ -535,9 +538,13 @@ export function buildInitialBrief(result: Result): BriefDraft {
     }
   }
   const exclusions = Array.from(
-    new Set(result.findings.filter(f => f.status === 'excluded').map(f => f.quote)),
+    new Set(findings.filter(f => f.status === 'excluded').map(f => f.quote)),
   );
-  return { fields, exclusions, manualNotes: [] };
+  return { fields, exclusions, manualNotes };
+}
+
+export function buildInitialBrief(result: Result): BriefDraft {
+  return buildBriefFromFindings(result.findings, []);
 }
 
 export function buildQuestionsText(questions: ClientQuestion[]): string {
