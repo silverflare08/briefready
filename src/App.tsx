@@ -475,44 +475,44 @@ export default function App() {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-white text-[#222222]">
-      {/* Fuller, balanced navy header */}
-      <header className="no-print border-b-2 border-[#162b47] bg-[#1f3a5f] text-white">
-        <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6 lg:px-10">
+    <div className="flex min-h-screen flex-col bg-white text-[#222222] lg:h-screen lg:overflow-hidden">
+      {/* Compact, balanced navy header — always visible on desktop */}
+      <header className="no-print shrink-0 border-b-2 border-[#162b47] bg-[#1f3a5f] text-white">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <a
             href="#top"
             onClick={e => {
               e.preventDefault();
               if (hasAnalyzed) handleNewRequest();
             }}
-            className="flex items-center gap-3.5 text-white no-underline hover:opacity-95"
+            className="flex items-center gap-3 text-white no-underline hover:opacity-95"
           >
-            <BriefReadyLogo size={46} />
+            <BriefReadyLogo size={38} />
             <div>
-              <span className="block text-[1.75rem] font-bold leading-none tracking-tight text-white">
+              <span className="block text-[1.45rem] font-bold leading-none tracking-tight text-white">
                 BriefReady
               </span>
-              <span className="mt-1 block text-[0.94rem] text-[#dce6f2]">
+              <span className="mt-0.5 block text-[0.84rem] text-[#dce6f2]">
                 Turn a client message into a clear brief with exact quotes.
               </span>
             </div>
           </a>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="hidden border-r border-[#49678d] pr-3 text-[0.9rem] text-[#dce6f2] lg:inline">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="hidden border-r border-[#49678d] pr-3 text-[0.84rem] text-[#dce6f2] xl:inline">
               Private · saved in your browser
             </span>
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="header-link"
+              className="header-link min-h-[40px] px-3.5 text-[0.9rem]"
             >
               Saved requests ({savedRequests.length})
             </button>
             <button
               type="button"
               onClick={handleNewRequest}
-              className="header-link border-white bg-[#2b6b3f] hover:bg-[#235834]"
+              className="header-link min-h-[40px] border-white bg-[#2b6b3f] px-3.5 text-[0.9rem] hover:bg-[#235834]"
             >
               New request
             </button>
@@ -520,38 +520,41 @@ export default function App() {
         </div>
       </header>
 
-      <main id="top" className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
+      <main
+        id="top"
+        className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-4 py-4 sm:px-6 lg:min-h-0 lg:overflow-hidden lg:px-8"
+      >
         {notice && (
           <div
             role="status"
             aria-live="polite"
-            className="no-print mb-5 border border-[#c9d1d9] bg-[#eef2f6] px-4 py-3 text-[0.98rem] text-[#222222]"
+            className="no-print mb-3 shrink-0 border border-[#c9d1d9] bg-[#eef2f6] px-3.5 py-2 text-[0.92rem] text-[#222222]"
           >
             {notice}
           </div>
         )}
 
         {!hasAnalyzed ? (
-          /* ===================== BALANCED LANDING PAGE ===================== */
-          <div className="space-y-7">
-            <div className="border-b border-[#c9d1d9] pb-5">
-              <h1 className="text-[1.85rem] font-bold leading-tight text-[#222222] sm:text-[2.1rem]">
+          /* ===================== LANDING PAGE — FITS ONE DESKTOP SCREEN ===================== */
+          <div className="flex flex-1 flex-col gap-5 lg:min-h-0 lg:overflow-y-auto">
+            <div className="shrink-0 border-b border-[#c9d1d9] pb-3.5">
+              <h1 className="text-[1.65rem] font-bold leading-tight text-[#222222] sm:text-[1.85rem]">
                 Review a client project request
               </h1>
-              <p className="mt-2 max-w-[82ch] text-[1.02rem] text-[#444444]">
+              <p className="mt-1 max-w-[88ch] text-[0.98rem] text-[#444444]">
                 Paste a message from email or chat. BriefReady keeps the original text visible, marks what is confirmed,
-                out of scope, unclear, or missing, and saves every request automatically so you can revisit it anytime.
+                out of scope, unclear, or missing, and saves every request automatically.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
+            <div className="grid grid-cols-1 gap-5 lg:min-h-0 lg:flex-1 lg:grid-cols-12 lg:items-stretch">
               {/* Left (7/12): Message input */}
-              <section className="flex flex-col border border-[#c9d1d9] bg-[#eef2f6] p-5 sm:p-6 lg:col-span-7">
+              <section className="flex flex-col border border-[#c9d1d9] bg-[#eef2f6] p-4 sm:p-5 lg:col-span-7">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <label htmlFor="client-request-input" className="text-[1.15rem] font-bold text-[#222222]">
+                  <label htmlFor="client-request-input" className="text-[1.08rem] font-bold text-[#222222]">
                     Client message
                   </label>
-                  <span className="text-[0.88rem] text-[#555555]">
+                  <span className="text-[0.84rem] text-[#555555]">
                     {sourceText.length.toLocaleString()} of {MAX_INPUT_LENGTH.toLocaleString()} characters
                   </span>
                 </div>
@@ -559,7 +562,7 @@ export default function App() {
                 <textarea
                   ref={composerRef}
                   id="client-request-input"
-                  rows={9}
+                  rows={7}
                   value={sourceText}
                   onChange={e => {
                     setSourceText(e.target.value);
@@ -569,41 +572,41 @@ export default function App() {
                     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') handleAnalyze();
                   }}
                   placeholder="Paste a client message here. For example: Need a simple 5-page bakery site with an online menu, no blog, budget is 20k, launch ASAP."
-                  className="field-input mt-3 flex-1 resize-y"
+                  className="field-input mt-2.5 flex-1 resize-y"
                 />
 
                 {inputError && (
-                  <p role="alert" className="mt-2.5 text-[0.98rem] font-semibold text-[#a32015]">
+                  <p role="alert" className="mt-2 text-[0.94rem] font-semibold text-[#a32015]">
                     {inputError}
                   </p>
                 )}
 
-                <div className="mt-4 flex flex-wrap items-center gap-4">
+                <div className="mt-3.5 flex flex-wrap items-center gap-4">
                   <button type="button" onClick={() => handleAnalyze()} className="btn-primary w-full sm:w-auto">
                     Analyse request
                   </button>
-                  <span className="text-[0.88rem] text-[#555555]">
+                  <span className="text-[0.84rem] text-[#555555]">
                     Shortcut: Ctrl+Enter. Nothing leaves this device.
                   </span>
                 </div>
               </section>
 
               {/* Right (5/12): Samples + recent saved requests */}
-              <div className="flex flex-col gap-6 lg:col-span-5">
+              <div className="flex flex-col gap-4 lg:col-span-5 lg:overflow-y-auto">
                 {savedRequests.length > 0 && (
                   <section className="border border-[#c9d1d9] bg-white">
-                    <div className="flex items-center justify-between border-b border-[#c9d1d9] bg-[#eef2f6] px-5 py-3">
-                      <h2 className="text-[1.1rem] font-bold text-[#222222]">Recent saved requests</h2>
-                      <button type="button" onClick={() => setDrawerOpen(true)} className="link-action text-[0.9rem]">
+                    <div className="flex items-center justify-between border-b border-[#c9d1d9] bg-[#eef2f6] px-4 py-2.5">
+                      <h2 className="text-[1.02rem] font-bold text-[#222222]">Recent saved requests</h2>
+                      <button type="button" onClick={() => setDrawerOpen(true)} className="link-action text-[0.86rem]">
                         View all ({savedRequests.length})
                       </button>
                     </div>
                     <div className="divide-y divide-[#c9d1d9]">
                       {savedRequests.slice(0, 3).map(item => (
-                        <div key={item.id} className="flex items-center justify-between gap-3 px-5 py-3">
+                        <div key={item.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
                           <div className="min-w-0">
-                            <p className="truncate text-[0.98rem] font-semibold text-[#222222]">{item.title}</p>
-                            <p className="text-[0.84rem] text-[#555555]">
+                            <p className="truncate text-[0.94rem] font-semibold text-[#222222]">{item.title}</p>
+                            <p className="text-[0.8rem] text-[#555555]">
                               {item.settledCount} of {FIELDS.length} settled
                             </p>
                           </div>
@@ -621,29 +624,29 @@ export default function App() {
                 )}
 
                 <section className="flex flex-1 flex-col border border-[#c9d1d9] bg-white">
-                  <div className="border-b border-[#c9d1d9] bg-[#eef2f6] px-5 py-3">
-                    <h2 className="text-[1.1rem] font-bold text-[#222222]">Try a sample request</h2>
+                  <div className="border-b border-[#c9d1d9] bg-[#eef2f6] px-4 py-2.5">
+                    <h2 className="text-[1.02rem] font-bold text-[#222222]">Try a sample request</h2>
                   </div>
 
-                  <div className="divide-y divide-[#c9d1d9] flex-1">
+                  <div className="flex-1 divide-y divide-[#c9d1d9]">
                     {SAMPLE_REQUESTS.map(sample => (
                       <div
                         key={sample.id}
-                        className="flex flex-col justify-between gap-2 px-5 py-3.5 sm:flex-row sm:items-center sm:gap-4"
+                        className="flex flex-col justify-between gap-1.5 px-4 py-2.5 sm:flex-row sm:items-center sm:gap-3"
                       >
                         <div className="min-w-0">
-                          <p className="text-[1rem] font-bold text-[#222222]">
+                          <p className="text-[0.96rem] font-bold text-[#222222]">
                             {sample.label}{' '}
-                            <span className="ml-1 text-[0.84rem] font-normal text-[#555555]">({sample.tag})</span>
+                            <span className="ml-1 text-[0.82rem] font-normal text-[#555555]">({sample.tag})</span>
                           </p>
-                          <p className="mt-0.5 text-[0.9rem] text-[#444444]">{sample.description}</p>
+                          <p className="text-[0.86rem] text-[#444444]">{sample.description}</p>
                         </div>
                         <button
                           type="button"
                           onClick={() => handleAnalyze(sample.text)}
                           className="link-action shrink-0 text-left sm:text-right"
                         >
-                          Open sample
+                          Open
                         </button>
                       </div>
                     ))}
@@ -653,28 +656,30 @@ export default function App() {
             </div>
           </div>
         ) : (
-          /* ===================== ANALYSED WORKSPACE ===================== */
-          <div className="space-y-6">
-            <div className="flex flex-col gap-3 border-b border-[#c9d1d9] pb-4 lg:flex-row lg:items-end lg:justify-between">
-              <div>
-                <h1 className="text-[1.85rem] font-bold leading-tight text-[#222222]">Project brief review</h1>
-                <p className="mt-1 text-[1rem] text-[#444444]">
+          /* ===================== ANALYSED WORKSPACE — PINNED HEADING & SCROLLABLE PANES ===================== */
+          <div className="flex flex-1 flex-col gap-3.5 lg:min-h-0 lg:overflow-hidden">
+            <div className="flex shrink-0 flex-col gap-2 border-b border-[#c9d1d9] pb-2.5 lg:flex-row lg:items-baseline lg:justify-between">
+              <div className="min-w-0">
+                <h1 className="text-[1.5rem] font-bold leading-tight text-[#222222] lg:inline">
+                  Project brief review
+                </h1>
+                <span className="mt-0.5 block text-[0.95rem] text-[#444444] lg:ml-3 lg:mt-0 lg:inline">
                   <strong>
                     {readiness.settled.length} of {FIELDS.length} details settled
                   </strong>
                   {readiness.open.length > 0 && (
                     <> — open: {readiness.open.map(f => FIELD_LABELS[f].toLowerCase()).join(', ')}.</>
                   )}
-                </p>
+                </span>
               </div>
-              <div className="no-print flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.92rem]">
+              <div className="no-print flex shrink-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-[0.86rem]">
                 <span className="text-[#555555]">Samples:</span>
                 {SAMPLE_REQUESTS.map(sample => (
                   <button
                     key={sample.id}
                     type="button"
                     onClick={() => handleAnalyze(sample.text)}
-                    className="link-action text-[0.92rem]"
+                    className="link-action py-0 text-[0.86rem]"
                   >
                     {sample.label}
                   </button>
@@ -684,7 +689,7 @@ export default function App() {
 
             <nav
               aria-label="Brief sections"
-              className="no-print flex flex-wrap gap-x-1 gap-y-1 border-b border-[#c9d1d9]"
+              className="no-print flex shrink-0 flex-wrap gap-x-1 gap-y-1 border-b border-[#c9d1d9]"
             >
               {tabs.map(tab => {
                 const active = activeTab === tab.id;
@@ -694,7 +699,7 @@ export default function App() {
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
                     aria-current={active ? 'page' : undefined}
-                    className={`min-h-[44px] border px-3.5 py-2 text-[0.98rem] whitespace-nowrap sm:px-5 sm:text-[1rem] ${
+                    className={`min-h-[42px] border px-3.5 py-1.5 text-[0.95rem] whitespace-nowrap sm:px-5 ${
                       active
                         ? 'border-[#c9d1d9] border-b-white bg-white font-bold text-[#222222] sm:relative sm:top-[1px]'
                         : 'border-transparent bg-transparent font-normal text-[#1a55a6] underline hover:bg-[#eef2f6]'
@@ -706,38 +711,39 @@ export default function App() {
               })}
             </nav>
 
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-              <section className="no-print border border-[#c9d1d9] bg-[#eef2f6] p-5 lg:sticky lg:top-6 lg:col-span-5">
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#c9d1d9] pb-2.5">
-                  <h2 className="text-[1.15rem] font-bold text-[#222222]">Original message</h2>
+            <div className="grid flex-1 grid-cols-1 gap-5 lg:min-h-0 lg:grid-cols-12 lg:overflow-hidden">
+              {/* Left pane: scrolls independently on desktop */}
+              <section className="no-print flex flex-col border border-[#c9d1d9] bg-[#eef2f6] p-4 lg:col-span-5 lg:min-h-0 lg:overflow-hidden">
+                <div className="mb-2.5 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#c9d1d9] pb-2">
+                  <h2 className="text-[1.08rem] font-bold text-[#222222]">Original message</h2>
                   <button
                     type="button"
                     onClick={() => setEditingSource(v => !v)}
-                    className="link-action"
+                    className="link-action py-0"
                   >
                     {editingSource ? 'Cancel edit' : 'Edit text'}
                   </button>
                 </div>
 
                 {editingSource ? (
-                  <div className="space-y-3">
+                  <div className="flex flex-1 flex-col gap-3 lg:min-h-0">
                     <textarea
-                      rows={8}
+                      rows={7}
                       value={sourceText}
                       onChange={e => setSourceText(e.target.value)}
-                      className="field-input resize-y"
+                      className="field-input flex-1 resize-y"
                       aria-label="Edit client message"
                     />
                     <button
                       type="button"
                       onClick={() => handleAnalyze(sourceText, true)}
-                      className="btn-primary"
+                      className="btn-primary shrink-0"
                     >
                       Re-analyse message
                     </button>
                   </div>
                 ) : (
-                  <div className="border border-[#c9d1d9] bg-white p-5">
+                  <div className="border border-[#c9d1d9] bg-white p-4 lg:flex-1 lg:overflow-y-auto">
                     <SourceViewer
                       text={sourceText}
                       findings={findings}
@@ -748,7 +754,7 @@ export default function App() {
                 )}
 
                 {!editingSource && (
-                  <p className="mt-3 text-[0.88rem] leading-relaxed text-[#444444]">
+                  <p className="mt-2.5 shrink-0 text-[0.84rem] leading-relaxed text-[#444444]">
                     Key:{' '}
                     <span className="bg-[#d5efd9] px-1.5 py-0.5 text-[#222222]">Confirmed</span>{' '}
                     <span className="bg-[#e3e3e3] px-1.5 py-0.5 text-[#444444] line-through">Out of scope</span>{' '}
@@ -757,7 +763,8 @@ export default function App() {
                 )}
               </section>
 
-              <section className="min-w-0 lg:col-span-7">
+              {/* Right pane: scrolls independently on desktop */}
+              <section className="min-w-0 lg:col-span-7 lg:min-h-0 lg:overflow-y-auto lg:pr-1">
                 {activeTab === 'review' && (
                   <ReviewTab
                     findings={findings}
@@ -819,8 +826,8 @@ export default function App() {
         )}
       </main>
 
-      <footer className="no-print mt-10 border-t border-[#c9d1d9] bg-[#eef2f6]">
-        <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 py-4 text-[0.88rem] text-[#555555] sm:px-6 lg:px-10">
+      <footer className="no-print shrink-0 border-t border-[#c9d1d9] bg-[#eef2f6]">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 py-2 text-[0.82rem] text-[#555555] sm:px-6 lg:px-8">
           <span>BriefReady runs entirely in your browser.</span>
           <span>Requests are saved automatically on this device.</span>
         </div>
