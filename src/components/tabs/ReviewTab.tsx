@@ -48,18 +48,18 @@ export function ReviewTab({
   const activeFinding = findings.find(f => f.id === activeFindingId) ?? null;
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h2 className="text-[1.35rem] font-bold text-[#222222]">Review</h2>
-        <p className="mt-1 text-[0.98rem] text-[#444444]">
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-[1.2rem] font-bold text-[#222222]">Review</h2>
+        <p className="text-[0.88rem] text-[#444444]">
           Select any item to highlight its exact phrase in the original message.
         </p>
       </div>
 
       {!looksLikeRequest && (
-        <div role="status" className="border border-[#c9d1d9] bg-[#ffefb8] px-4 py-3.5 text-[#222222]">
+        <div role="status" className="border border-[#c9d1d9] bg-[#ffefb8] px-3.5 py-2.5 text-[#222222]">
           <p className="font-bold">This doesn’t look like a project request.</p>
-          <p className="mt-0.5 text-[0.95rem]">
+          <p className="mt-0.5 text-[0.9rem]">
             No deliverable, feature, budget, deadline, or style wording was recognised. Paste a message describing what
             should be built, or open a sample request.
           </p>
@@ -68,16 +68,16 @@ export function ReviewTab({
 
       {/* Desktop / Tablet bordered table */}
       <div className="hidden border border-[#c9d1d9] sm:block">
-        <table className="w-full border-collapse text-left text-[0.98rem]">
+        <table className="w-full border-collapse text-left text-[0.93rem]">
           <thead>
             <tr className="bg-[#eef2f6]">
-              <th className="w-[140px] border-b border-r border-[#c9d1d9] px-3.5 py-3 font-bold text-[#222222]">
+              <th className="w-[125px] border-b border-r border-[#c9d1d9] px-3 py-2 font-bold text-[#222222]">
                 Status
               </th>
-              <th className="w-[38%] border-b border-r border-[#c9d1d9] px-3.5 py-3 font-bold text-[#222222]">
+              <th className="w-[38%] border-b border-r border-[#c9d1d9] px-3 py-2 font-bold text-[#222222]">
                 From the message
               </th>
-              <th className="border-b border-[#c9d1d9] px-3.5 py-3 font-bold text-[#222222]">
+              <th className="border-b border-[#c9d1d9] px-3 py-2 font-bold text-[#222222]">
                 Ask the client
               </th>
             </tr>
@@ -85,7 +85,7 @@ export function ReviewTab({
           <tbody>
             {findings.length === 0 && missing.length === 0 && (
               <tr>
-                <td colSpan={3} className="px-4 py-6 text-center text-[#555555]">
+                <td colSpan={3} className="px-3 py-5 text-center text-[#555555]">
                   No findings yet. Paste a client message and select Analyse request.
                 </td>
               </tr>
@@ -104,40 +104,40 @@ export function ReviewTab({
                     isSelected ? 'bg-[#eef2f6]' : 'bg-white hover:bg-[#f7f9fb]'
                   }`}
                 >
-                  <td className="border-r border-[#c9d1d9] px-3.5 py-3 whitespace-nowrap">
+                  <td className="border-r border-[#c9d1d9] px-3 py-2 whitespace-nowrap">
                     <StatusText status={f.status} />
                   </td>
-                  <td className="border-r border-[#c9d1d9] px-3.5 py-3 text-[#222222]">
+                  <td className="border-r border-[#c9d1d9] px-3 py-2 text-[#222222]">
                     <button
                       type="button"
                       onClick={e => {
                         e.stopPropagation();
                         onSelectFinding(f.id);
                       }}
-                      className="border-0 bg-transparent p-0 text-left text-[0.98rem] text-[#222222] underline decoration-[#c9d1d9] underline-offset-2 hover:decoration-[#1a55a6]"
+                      className="border-0 bg-transparent p-0 text-left text-[0.93rem] text-[#222222] underline decoration-[#c9d1d9] underline-offset-2 hover:decoration-[#1a55a6]"
                     >
                       “{f.quote}”
                     </button>
                     {f.field && (
-                      <div className="mt-0.5 text-[0.86rem] text-[#555555]">{FIELD_LABELS[f.field]}</div>
+                      <span className="ml-2 text-[0.82rem] text-[#555555]">({FIELD_LABELS[f.field]})</span>
                     )}
                   </td>
-                  <td className="px-3.5 py-3 text-[#222222]">{getAskClientText(f)}</td>
+                  <td className="px-3 py-2 text-[#222222]">{getAskClientText(f)}</td>
                 </tr>
               );
             })}
 
             {looksLikeRequest && missing.length > 0 && (
               <tr className="bg-white align-top">
-                <td className="border-r border-[#c9d1d9] px-3.5 py-3 whitespace-nowrap">
+                <td className="border-r border-[#c9d1d9] px-3 py-2 whitespace-nowrap">
                   <StatusText status="missing" />
                 </td>
-                <td className="border-r border-[#c9d1d9] px-3.5 py-3 text-[#222222]">
+                <td className="border-r border-[#c9d1d9] px-3 py-2 text-[#222222]">
                   {missing.map(m => FIELD_LABELS[m]).join(', ')}
                 </td>
-                <td className="px-3.5 py-3 text-[#222222]">
+                <td className="px-3 py-2 text-[#222222]">
                   Not mentioned yet.{' '}
-                  <button type="button" onClick={onOpenQuestions} className="link-action">
+                  <button type="button" onClick={onOpenQuestions} className="link-action py-0 text-[0.9rem]">
                     See client questions
                   </button>
                 </td>

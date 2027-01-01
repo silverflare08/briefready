@@ -26,28 +26,28 @@ export function ChecklistTab({ items, onToggle, onAdd }: ChecklistTabProps) {
   };
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h2 className="text-[22px] font-bold text-[#222222]">Checklist</h2>
-        <p className="mt-1 text-[16px] text-[#444444]">
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-[1.2rem] font-bold text-[#222222]">Checklist</h2>
+        <p className="text-[0.88rem] text-[#444444]">
           {doneCount} of {items.length} items checked.
         </p>
       </div>
 
       <ul className="divide-y divide-[#c9d1d9] border border-[#c9d1d9] bg-white">
         {items.map(item => (
-          <li key={item.id} className="p-3.5">
-            <label className="flex cursor-pointer items-start gap-3 text-[16px]">
+          <li key={item.id} className="px-3.5 py-2">
+            <label className="flex cursor-pointer items-start gap-2.5 text-[0.94rem]">
               <input
                 type="checkbox"
                 checked={item.checked}
                 onChange={() => onToggle(item.id)}
-                className="mt-1 h-5 w-5 shrink-0 accent-[#2b6b3f]"
+                className="mt-0.5 h-4 w-4 shrink-0 accent-[#2b6b3f]"
               />
               <span className={`flex-1 ${item.checked ? 'text-[#555555] line-through' : 'text-[#222222]'}`}>
                 {item.label}
               </span>
-              <span className="shrink-0 text-[14px] text-[#555555]">
+              <span className="shrink-0 text-[0.82rem] text-[#555555]">
                 {item.source === 'manual'
                   ? 'Added by you'
                   : item.kind === 'open'
@@ -70,10 +70,10 @@ export function ChecklistTab({ items, onToggle, onAdd }: ChecklistTabProps) {
             if (e.key === 'Enter') handleAdd();
           }}
           placeholder="Add a deliverable or task"
-          className="field-input flex-1"
+          className="field-input min-h-[38px] flex-1 py-1.5 text-[0.94rem]"
           aria-label="Add a deliverable or task"
         />
-        <button type="button" onClick={handleAdd} className="btn-secondary shrink-0">
+        <button type="button" onClick={handleAdd} className="btn-secondary min-h-[38px] shrink-0 px-4 text-[0.94rem]">
           Add item
         </button>
       </div>

@@ -20,11 +20,11 @@ export function BriefTab({ brief, settledCount, onUpdateField, onAddNote, onRemo
   };
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h2 className="text-[22px] font-bold text-[#222222]">Brief</h2>
-        <p className="mt-1 text-[16px] text-[#444444]">
-          {settledCount} of {FIELDS.length} details settled. Open details read “To be confirmed” until you edit them.
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-[1.2rem] font-bold text-[#222222]">Brief</h2>
+        <p className="text-[0.88rem] text-[#444444]">
+          {settledCount} of {FIELDS.length} details settled. Open details read “To be confirmed”.
         </p>
       </div>
 
@@ -33,52 +33,54 @@ export function BriefTab({ brief, settledCount, onUpdateField, onAddNote, onRemo
           const value = brief.fields[field] ?? 'To be confirmed';
           const isOpen = value.toLowerCase().startsWith('to be confirmed');
           return (
-            <div key={field} className="bg-white p-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <label htmlFor={`brief-${field}`} className="font-bold text-[#222222]">
+            <div key={field} className="grid grid-cols-1 gap-1.5 bg-white px-3.5 py-2 sm:grid-cols-12 sm:items-center sm:gap-3">
+              <div className="sm:col-span-4">
+                <label htmlFor={`brief-${field}`} className="font-bold text-[#222222] text-[0.94rem]">
                   {FIELD_LABELS[field]}
                 </label>
-                <span className={isOpen ? 'text-[#8a5a00] font-semibold' : 'text-[#1d6b35] font-semibold'}>
+                <span className={`ml-2 text-[0.8rem] font-semibold ${isOpen ? 'text-[#8a5a00]' : 'text-[#1d6b35]'}`}>
                   {isOpen ? 'Open' : 'Settled'}
                 </span>
               </div>
-              <input
-                id={`brief-${field}`}
-                type="text"
-                value={value}
-                onChange={e => onUpdateField(field, e.target.value)}
-                className="field-input mt-2"
-              />
-              <p className="mt-1 text-[14px] text-[#555555]">{FIELD_HINTS[field]}</p>
+              <div className="sm:col-span-8">
+                <input
+                  id={`brief-${field}`}
+                  type="text"
+                  value={value}
+                  onChange={e => onUpdateField(field, e.target.value)}
+                  title={FIELD_HINTS[field]}
+                  className="field-input min-h-[38px] py-1.5 text-[0.94rem]"
+                />
+              </div>
             </div>
           );
         })}
       </div>
 
       {brief.exclusions.length > 0 && (
-        <div className="border border-[#c9d1d9] bg-[#eef2f6] p-4">
-          <h3 className="text-[18px] font-bold text-[#222222]">Out of scope</h3>
-          <p className="mt-1 text-[16px] text-[#222222]">{brief.exclusions.join(', ')}</p>
+        <div className="border border-[#c9d1d9] bg-[#eef2f6] px-3.5 py-2 text-[0.94rem]">
+          <strong className="text-[#222222]">Out of scope:</strong>{' '}
+          <span className="text-[#222222]">{brief.exclusions.join(', ')}</span>
         </div>
       )}
 
-      <div className="border border-[#c9d1d9] bg-white p-4">
-        <h3 className="text-[18px] font-bold text-[#222222]">Additional notes</h3>
+      <div className="border border-[#c9d1d9] bg-white px-3.5 py-2.5">
+        <h3 className="text-[0.98rem] font-bold text-[#222222]">Additional notes</h3>
         {brief.manualNotes.length > 0 && (
-          <ul className="mt-3 space-y-2 border-b border-[#c9d1d9] pb-3">
+          <ul className="mt-2 space-y-1.5 border-b border-[#c9d1d9] pb-2">
             {brief.manualNotes.map((note, idx) => (
-              <li key={`${note}-${idx}`} className="flex flex-wrap items-center justify-between gap-2 text-[16px]">
+              <li key={`${note}-${idx}`} className="flex flex-wrap items-center justify-between gap-2 text-[0.94rem]">
                 <span>
-                  {note} <span className="text-[14px] text-[#555555]">(Added by you)</span>
+                  {note} <span className="text-[0.82rem] text-[#555555]">(Added by you)</span>
                 </span>
-                <button type="button" onClick={() => onRemoveNote(idx)} className="link-action">
+                <button type="button" onClick={() => onRemoveNote(idx)} className="link-action py-0 text-[0.88rem]">
                   Remove
                 </button>
               </li>
             ))}
           </ul>
         )}
-        <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+        <div className="mt-2 flex flex-col gap-2 sm:flex-row">
           <input
             type="text"
             value={newNote}
@@ -87,10 +89,10 @@ export function BriefTab({ brief, settledCount, onUpdateField, onAddNote, onRemo
               if (e.key === 'Enter') handleAdd();
             }}
             placeholder="Add an assumption or note"
-            className="field-input flex-1"
+            className="field-input min-h-[38px] flex-1 py-1.5 text-[0.94rem]"
             aria-label="Add an assumption or note"
           />
-          <button type="button" onClick={handleAdd} className="btn-secondary shrink-0">
+          <button type="button" onClick={handleAdd} className="btn-secondary min-h-[38px] shrink-0 px-4 text-[0.94rem]">
             Add note
           </button>
         </div>

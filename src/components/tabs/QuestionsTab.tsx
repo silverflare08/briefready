@@ -37,25 +37,27 @@ export function QuestionsTab({
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-[22px] font-bold text-[#222222]">Questions</h2>
-          <p className="mt-1 text-[16px] text-[#444444]">
-            Ordered by priority with repeats removed. Uncheck any question you do not want to copy.
+          <h2 className="text-[1.2rem] font-bold text-[#222222]">Questions</h2>
+          <p className="text-[0.88rem] text-[#444444]">
+            Ordered by priority. Uncheck any question you do not want to copy.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => onCopy(buildQuestionsText(selected), 'Client questions')}
-          className="btn-primary"
-        >
-          Copy client questions ({selected.length})
-        </button>
+        {selected.length > 0 && (
+          <button
+            type="button"
+            onClick={() => onCopy(buildQuestionsText(selected), 'Client questions')}
+            className="btn-primary min-h-[40px] px-4 text-[0.94rem]"
+          >
+            Copy questions ({selected.length})
+          </button>
+        )}
       </div>
 
       {questions.length === 0 ? (
-        <div className="border border-[#c9d1d9] bg-[#eef2f6] p-4 text-[16px] text-[#222222]">
+        <div className="border border-[#c9d1d9] bg-[#eef2f6] p-3.5 text-[0.94rem] text-[#222222]">
           {looksLikeRequest ? (
             'No open questions left.'
           ) : (
@@ -71,22 +73,22 @@ export function QuestionsTab({
             const isChecked = !deselectedIds.includes(q.id);
             const prio = PRIORITY_LABEL[q.priority];
             return (
-              <li key={q.id} className="p-4">
-                <div className="flex items-start gap-3">
+              <li key={q.id} className="px-3.5 py-2.5">
+                <div className="flex items-start gap-2.5">
                   <input
                     type="checkbox"
                     checked={isChecked}
                     onChange={() => onToggleSelect(q.id)}
                     aria-label={`Include question: ${q.question}`}
-                    className="mt-1 h-5 w-5 shrink-0 accent-[#2b6b3f]"
+                    className="mt-1 h-4 w-4 shrink-0 accent-[#2b6b3f]"
                   />
                   <div className={`min-w-0 flex-1 ${isChecked ? '' : 'opacity-60'}`}>
-                    <p className="text-[16px] font-semibold text-[#222222]">{q.question}</p>
-                    <p className="mt-1 text-[14px] text-[#555555]">
+                    <p className="text-[0.95rem] font-semibold text-[#222222]">{q.question}</p>
+                    <p className="text-[0.82rem] text-[#555555]">
                       <span className={prio.cls}>{prio.text}</span> — {q.reason}
                     </p>
                   </div>
-                  <button type="button" onClick={() => onDelete(q.id)} className="link-action shrink-0">
+                  <button type="button" onClick={() => onDelete(q.id)} className="link-action py-0 shrink-0 text-[0.86rem]">
                     Remove
                   </button>
                 </div>
@@ -105,10 +107,10 @@ export function QuestionsTab({
             if (e.key === 'Enter') handleAdd();
           }}
           placeholder="Add your own question for the client"
-          className="field-input flex-1"
+          className="field-input min-h-[38px] flex-1 py-1.5 text-[0.94rem]"
           aria-label="Add your own question for the client"
         />
-        <button type="button" onClick={handleAdd} className="btn-secondary shrink-0">
+        <button type="button" onClick={handleAdd} className="btn-secondary min-h-[38px] shrink-0 px-4 text-[0.94rem]">
           Add question
         </button>
       </div>
